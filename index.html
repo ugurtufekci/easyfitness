@@ -100,8 +100,11 @@
   .wu-item{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;background:var(--card2);border:1px solid var(--line);cursor:pointer;font-size:14.5px;font-weight:600;user-select:none}
   .wu-item .chk{width:24px;height:24px;border-radius:7px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;color:transparent;flex-shrink:0}
   .wu-item.on .chk{background:var(--green);border-color:var(--green);color:#0b1f12}
-  .wu-item .n{flex:1}
-  .wu-item .r{color:var(--muted);font-size:13px;font-weight:700;white-space:nowrap}
+  .wu-item{padding:8px 12px 8px 8px}
+  .wu-item .wu-anim{width:72px;height:60px;background:var(--card)}
+  .wu-item.on .wu-anim{background:rgba(74,222,128,.08)}
+  .wu-item .n{flex:1;line-height:1.3}
+  .wu-item .r{display:block;color:var(--muted);font-size:13px;font-weight:700;margin-top:2px}
 
   /* cardio */
   .cardio{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#1a2030,#171a22);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:14px;cursor:pointer}
@@ -338,8 +341,8 @@ const PROGRAM = {
       exercises: [
         { id:"wu_upper", kind:"warmup", name:"Warm-up — shoulder prep", anim:"pullapart", sets:2,
           note:"Light band, slow and controlled",
-          items:[ {name:"Theraband Pull Apart", reps:"1 × 20"},
-                  {name:"External / Internal Rotation (band)", reps:"1 × 20"} ] },
+          items:[ {name:"Theraband Pull Apart", reps:"1 × 20", anim:"pullapart"},
+                  {name:"External / Internal Rotation (band)", reps:"1 × 20", anim:"rotation"} ] },
         { id:"ss1", kind:"superset", sets:3, minSets:2, setsLabel:"2–3", reps:"3 short of failure · last set to failure", parts:[
           { id:"pulldown", name:"Lat Pulldown", anim:"pulldown", db:false, w:null,
             cue:"Lean back ~15° and hold it. Bar to the collarbone, elbows drive down and back." },
@@ -383,12 +386,12 @@ const PROGRAM = {
       exercises: [
         { id:"wu_lower", kind:"warmup", name:"Warm-up — core & glute activation", anim:"birddog", sets:6,
           note:"Controlled reps, no rushing",
-          items:[ {name:"Bird Dog", reps:"1 × 10"},
-                  {name:"Glute Bridge", reps:"1 × 10"},
-                  {name:"Dead Bug", reps:"1 × 10"},
-                  {name:"Toe Touch", reps:"1 × 10"},
-                  {name:"Side Plank Rotation", reps:"1 × 10"},
-                  {name:"Band Side Walk", reps:"2 × 12 steps"} ] },
+          items:[ {name:"Bird Dog", reps:"1 × 10", anim:"birddog"},
+                  {name:"Glute Bridge", reps:"1 × 10", anim:"bridge"},
+                  {name:"Dead Bug", reps:"1 × 10", anim:"deadbug"},
+                  {name:"Toe Touch", reps:"1 × 10", anim:"toetouch"},
+                  {name:"Side Plank Rotation", reps:"1 × 10", anim:"sideplank"},
+                  {name:"Band Side Walk", reps:"2 × 12 steps", anim:"sidewalk"} ] },
         { id:"beltsquat", name:"Belt Squat", sets:3, minSets:2, setsLabel:"2–3", reps:"3 short of failure · last set to failure", anim:"squat", db:false, w:null,
           cue:"Torso upright, sit between the hips. Thigh to at least parallel, knees track over the toes." },
         { id:"deadlift", name:"Deadlift", sets:3, minSets:2, setsLabel:"2–3", reps:"3 short of failure · last set to failure", anim:"deadlift", db:false, w:null,
@@ -638,17 +641,14 @@ function warmupHTML(day, ex){
   const s = getSets(day.id, ex);
   return `
     <div class="card ${s.every(Boolean)?'done':''}">
-      <div class="card-top">
-        <div class="anim">${(ANIMS[ex.anim]||ANIMS.press)()}</div>
-        <div class="ex-info">
-          <div class="ex-name">${ex.name}</div>
-          <div class="ex-meta">${ex.note||""}</div>
-          <div class="done-badge">✓ Completed</div>
-        </div>
-      </div>
+      <div class="ex-name">${ex.name}</div>
+      <div class="ex-meta">${ex.note||""}</div>
+      <div class="done-badge">✓ Completed</div>
       <div class="wu-list">${ex.items.map((it,i)=>`
         <div class="wu-item ${s[i]?'on':''}" onclick="toggleSet('${day.id}','${ex.id}',${i})">
-          <span class="chk">✓</span><span class="n">${it.name}</span><span class="r">${it.reps}</span>
+          <div class="anim wu-anim">${(ANIMS[it.anim]||ANIMS.press)()}</div>
+          <div class="n">${it.name}<span class="r">${it.reps}</span></div>
+          <span class="chk">✓</span>
         </div>`).join("")}
       </div>
     </div>`;
@@ -1664,6 +1664,78 @@ birddog: () => `<svg viewBox="0 0 120 100">
   <line class="hl" x1="40" y1="64" x2="42" y2="92">${tw("x2","42","14")}${tw("y2","92","58")}</line>
   <polyline class="hl" points="76,64 78,80 92,92">${tw("points","76,64 78,80 92,92","76,64 92,62 108,60")}</polyline>
   <text class="deg" x="40" y="44">hips level</text>
+</svg>`,
+
+/* ---- warm-up item animations ---- */
+/* Front view: elbow pinned at the side at 90°, forearm rotates out against the band. */
+rotation: () => `<svg viewBox="0 0 120 100">
+  <line x1="18" y1="94" x2="102" y2="94"/>
+  <line class="gear" x1="14" y1="54" x2="14" y2="60"/>
+  <circle class="head" cx="56" cy="24" r="6"/>
+  <line x1="56" y1="30" x2="56" y2="64"/>
+  <polyline points="56,64 49,94"/><polyline points="56,64 63,94"/>
+  <line x1="62" y1="38" x2="64" y2="56"/>
+  <circle class="joint-hl" cx="64" cy="56" r="3.2"/>
+  <line class="hl" x1="64" y1="56" x2="60" y2="58">${tw("x2","60","84")}${tw("y2","58","52")}</line>
+  <line class="cable" x1="14" y1="57" x2="60" y2="58">${tw("x2","60","84")}${tw("y2","58","52")}</line>
+  <text class="deg" x="70" y="30">elbow in</text>
+</svg>`,
+
+/* Lying on the back: hips drive up off the floor. */
+bridge: () => `<svg viewBox="0 0 120 100">
+  <line x1="6" y1="94" x2="114" y2="94"/>
+  <circle class="head" cx="14" cy="87" r="5.5"/>
+  <line x1="22" y1="90" x2="48" y2="92"/>
+  <polyline class="hl" points="22,90 50,90 68,70 80,93">${tw("points","22,90 50,90 68,70 80,93","22,90 54,70 72,68 80,93")}</polyline>
+  <circle class="joint-hl" cx="50" cy="90" r="3.4">${tw("cx","50","54")}${tw("cy","90","70")}</circle>
+  <text class="deg" x="30" y="56">squeeze</text>
+</svg>`,
+
+/* On the back, arms up, knees 90/90: opposite arm and leg reach out. */
+deadbug: () => `<svg viewBox="0 0 120 100">
+  <line x1="6" y1="94" x2="114" y2="94"/>
+  <circle class="head" cx="16" cy="86" r="5.5"/>
+  <line x1="23" y1="88" x2="64" y2="88"/>
+  <line x1="32" y1="88" x2="32" y2="62"/>
+  <polyline points="64,88 64,66 84,66"/>
+  <line class="hl" x1="38" y1="88" x2="38" y2="62">${tw("x2","38","12")}${tw("y2","62","70")}</line>
+  <polyline class="hl" points="64,88 66,66 86,66">${tw("points","64,88 66,66 86,66","64,88 88,82 110,84")}</polyline>
+  <text class="deg" x="30" y="40">low back flat</text>
+</svg>`,
+
+/* Standing tall → hinge down and reach for the toes. */
+toetouch: () => `<svg viewBox="0 0 120 100">
+  <line x1="18" y1="94" x2="102" y2="94"/>
+  <polyline points="60,94 60,62"/>
+  <line class="hl" x1="60" y1="62" x2="60" y2="32">${tw("x2","60","86")}${tw("y2","32","76")}</line>
+  <circle class="head" cx="60" cy="25" r="5.5">${tw("cx","60","92")}${tw("cy","25","82")}</circle>
+  <line class="hl" x1="60" y1="36" x2="62" y2="60">${tw("x1","60","82")}${tw("y1","36","73")}${tw("x2","62","66")}${tw("y2","60","92")}</line>
+  <circle class="joint-hl" cx="60" cy="62" r="3.2"/>
+</svg>`,
+
+/* Side plank on the forearm: top arm reaches up, then threads under the body. */
+sideplank: () => `<svg viewBox="0 0 120 100">
+  <line x1="6" y1="94" x2="114" y2="94"/>
+  <circle class="head" cx="28" cy="56" r="5.5"/>
+  <line x1="34" y1="62" x2="104" y2="92"/>
+  <polyline points="36,63 36,93 52,93"/>
+  <line class="hl" x1="40" y1="64" x2="40" y2="30">${tw("x2","40","64")}${tw("y2","30","90")}</line>
+  <circle class="joint-hl" cx="40" cy="64" r="3.2"/>
+  <text class="deg" x="60" y="44">hips up</text>
+</svg>`,
+
+/* Front view: band around the knees, side steps keeping tension. */
+sidewalk: () => `<svg viewBox="0 0 120 100">
+  <line x1="12" y1="94" x2="108" y2="94"/>
+  <g>${tt("0 0","8 0")}
+    <circle class="head" cx="54" cy="22" r="6"/>
+    <line x1="54" y1="28" x2="54" y2="60"/>
+    <polyline points="54,36 44,54"/><polyline points="54,36 64,54"/>
+  </g>
+  <polyline points="54,60 48,76 46,94">${tw("points","54,60 48,76 46,94","62,60 56,76 54,94")}</polyline>
+  <polyline class="hl" points="54,60 62,76 64,94">${tw("points","54,60 62,76 64,94","62,60 74,76 80,94")}</polyline>
+  <line class="cable" x1="48" y1="76" x2="62" y2="76">${tw("x1","48","56")}${tw("x2","62","74")}</line>
+  <text class="deg" x="84" y="56">step →</text>
 </svg>`,
 
 cardio: () => `<svg viewBox="0 0 120 100">
