@@ -83,6 +83,25 @@
   .sets{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
   .set-box{width:52px;height:52px;border-radius:14px;border:2px solid var(--line);background:var(--card2);color:var(--muted);font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.15s;user-select:none}
   .set-box.on{background:var(--green);border-color:var(--green);color:#0b1f12}
+  .set-box.opt{border-style:dashed}
+  .set-box.opt.on{border-style:solid}
+
+  /* supersets */
+  .ss-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .ss-head .ex-meta{margin-top:0}
+  .ss-head .done-badge{margin-top:0}
+  .ss-badge{font-size:11px;font-weight:800;letter-spacing:.8px;color:#181004;background:var(--accent);padding:3px 8px;border-radius:6px}
+  .ss-part{display:flex;gap:12px;align-items:flex-start}
+  .ss-letter{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:6px;background:var(--card2);border:1px solid var(--line);color:var(--accent);font-size:12px;font-weight:800;margin-right:7px;vertical-align:1px}
+  .ss-link{font-size:11px;color:var(--muted);font-weight:700;text-align:center;margin:10px 0;letter-spacing:.5px}
+
+  /* warm-up checklist */
+  .wu-list{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+  .wu-item{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;background:var(--card2);border:1px solid var(--line);cursor:pointer;font-size:14.5px;font-weight:600;user-select:none}
+  .wu-item .chk{width:24px;height:24px;border-radius:7px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;color:transparent;flex-shrink:0}
+  .wu-item.on .chk{background:var(--green);border-color:var(--green);color:#0b1f12}
+  .wu-item .n{flex:1}
+  .wu-item .r{color:var(--muted);font-size:13px;font-weight:700;white-space:nowrap}
 
   /* cardio */
   .cardio{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#1a2030,#171a22);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:14px;cursor:pointer}
@@ -304,89 +323,98 @@
    on — the tracker below only *consumes* this structure.
 ===================================================================== */
 const PROGRAM = {
-  id: "fullbody-abc-v2",
-  name: "3-Day Full Body A / B / C — Chest, Back, Arms & Glutes",
+  id: "upper-lower-coach-v3",
+  name: "Upper / Lower — coach program",
   author: "EasyFitness",
-  version: 2,
-  // Every muscle group is hit at least twice a week in 3 sessions.
-  // Priority: chest, back, arms, glutes. Legs + side delts at maintenance.
+  version: 3,
+  // Coach's program. "T-3" = stop each set 3 reps short of failure; the last set goes to failure.
+  // 2–3 sets: the first 2 are required, the 3rd is optional (dashed box).
+  // Paired exercises are supersets: one set of A, straight into one set of B, then rest.
   // w = default working weight (Uğur), wo = default for Onur (~10% lighter).
   days: [
     {
-      id: "day1", short: "Day A", title: "Chest + Back", subtitle: "Heavy chest • Wide back • Glutes • Arms",
+      id: "upper", short: "Upper", title: "Upper Body", subtitle: "Supersets • Chest • Back • Shoulders • Arms",
       cardio: "10 min incline walk (8–12% incline)",
       exercises: [
-        { id:"bench",      name:"Barbell Bench Press",            sets:4, reps:"6–8",   anim:"bench",      db:false, w:"67.5-70", wo:"60-62.5",
-          cue:"Elbows ~45° to the torso, not flared to 90°. Shoulder blades pinned back, slight arch, bar to lower chest." },
-        { id:"pulldown",   name:"Lat Pulldown (wide grip)",       sets:4, reps:"8–10",  anim:"pulldown",   db:false, w:null,
-          cue:"Lean back ~15–20° and hold it — don't rock. Bar to collarbone, elbows drive down and back, chest up." },
-        { id:"fly",        name:"Cable Fly",                      sets:3, reps:"12–15", anim:"fly",        db:false, w:"45", wo:"40",
-          cue:"Small forward lean, elbow angle stays fixed at ~20° the whole rep. Hug motion — chest opens, shoulders stay down." },
-        { id:"cablerow",   name:"Seated Cable Row",               sets:3, reps:"10–12", anim:"seatedrow",  db:false, w:null,
-          cue:"Torso stays near vertical (max ~10° sway). Knees slightly bent, pull to the navel, squeeze the shoulder blades." },
-        { id:"hipthrust",  name:"Barbell Hip Thrust",             sets:4, reps:"8–10",  anim:"hipthrust",  db:false, w:null,
-          cue:"Upper back on the bench edge, chin tucked. Drive through the heels, squeeze the glutes 1 s at the top — lock with the hips, not the lower back." },
-        { id:"pushdown",   name:"Rope Triceps Pushdown",          sets:3, reps:"10–12", anim:"pushdown",   db:false, w:"45", wo:"40",
-          cue:"Slight forward lean, upper arms glued to the ribs. Only the elbow moves, from ~90° to full lockout." },
-        { id:"hammercurl", name:"Dumbbell Hammer Curl",           sets:3, reps:"10–12", anim:"curl",       db:true,  w:"15", wo:"12.5",
-          cue:"Elbows pinned at the ribs, neutral grip. Torso doesn't swing — the elbow travels from 180° to ~40°." },
+        { id:"wu_upper", kind:"warmup", name:"Warm-up — shoulder prep", anim:"pullapart", sets:2,
+          note:"Light band, slow and controlled",
+          items:[ {name:"Theraband Pull Apart", reps:"1 × 20"},
+                  {name:"External / Internal Rotation (band)", reps:"1 × 20"} ] },
+        { id:"ss1", kind:"superset", sets:3, minSets:2, setsLabel:"2–3", reps:"3 short of failure · last set to failure", parts:[
+          { id:"pulldown", name:"Lat Pulldown", anim:"pulldown", db:false, w:null,
+            cue:"Lean back ~15° and hold it. Bar to the collarbone, elbows drive down and back." },
+          { id:"incline", name:"DB Incline Press", anim:"incline", db:true, w:"22.5", wo:"20",
+            cue:"Bench at 30–45°. Lower to the upper chest, elbows under the wrists." } ]},
+        { id:"ss2", kind:"superset", sets:3, minSets:2, setsLabel:"2–3", reps:"3 short of failure · last set to failure", parts:[
+          { id:"fwrow", name:"Free Weight Row", anim:"row", db:true, w:null,
+            cue:"Flat back, hinge ~45°. Pull the weight to the hip, squeeze the shoulder blade." },
+          { id:"chestpress", name:"Chest Press Machine", anim:"chestpress", db:false, w:null,
+            cue:"Handles at mid-chest. Shoulder blades back against the pad, slow return." } ]},
+        { id:"ss3", kind:"superset", sets:3, minSets:2, setsLabel:"2–3", reps:"3 short of failure · last set to failure", parts:[
+          { id:"fly", name:"Cable Fly", anim:"fly", db:false, w:"45", wo:"40",
+            cue:"Elbow angle locked at ~20°. Hug motion — chest opens, shoulders stay down." },
+          { id:"facepull", name:"Face Pull", anim:"facepull", db:false, w:null,
+            cue:"Cable at face height, elbows HIGH, rotate the hands back at the end." } ]},
+        { id:"ss4", kind:"superset", sets:3, minSets:2, setsLabel:"2–3", reps:"3 short of failure · last set to failure", parts:[
+          { id:"straightarm", name:"Straight-Arm Pulldown", anim:"straightarm", db:false, w:null,
+            cue:"Hinge forward ~30°, arms nearly straight — only the shoulder moves." },
+          { id:"shpress", name:"DB Shoulder Press", anim:"press", db:true, w:"20", wo:"17.5",
+            cue:"Upper arms ~30° in front of the body. Ribs down, don't arch the lower back." } ]},
+        { id:"ss5", kind:"superset", sets:3, minSets:2, setsLabel:"2–3", reps:"3 short of failure · last set to failure", parts:[
+          { id:"bbrow", name:"Barbell Row (light weight)", anim:"row", db:false, w:null,
+            cue:"Coach says LIGHT here — strict form, pull to the belly button, no jerking." },
+          { id:"latraise", name:"DB Lateral Raise", anim:"lateral", db:true, w:"10", wo:"9",
+            cue:"Soft elbows, stop at shoulder height, no swinging." } ]},
+        { id:"ss6", kind:"superset", sets:3, minSets:2, setsLabel:"2–3", reps:"3 short of failure · last set to failure", parts:[
+          { id:"uprightrow", name:"Cable Upright Row (wide grip)", anim:"uprightrow", db:false, w:null,
+            cue:"Wide grip, elbows lead the movement. Stop at lower-chest height — not up to the chin." },
+          { id:"dips", name:"Assisted Dip", anim:"dips", db:false, w:null,
+            cue:"Weight = assist kg (more assist = easier). Lean forward ~15°, upper arm to parallel." } ]},
+        { id:"ss7", kind:"superset", sets:3, minSets:2, setsLabel:"2–3", reps:"3 short of failure · last set to failure", parts:[
+          { id:"zottman", name:"DB Zottman Curl", anim:"curl", db:true, w:null,
+            cue:"Curl up palms UP, rotate at the top, lower slowly palms DOWN." },
+          { id:"pushdown", name:"Rope Triceps Extension", anim:"pushdown", db:false, w:"45", wo:"40",
+            cue:"Upper arms glued to the ribs, only the elbow moves. Spread the rope at the bottom." } ]},
       ]
     },
     {
-      id: "day2", short: "Day B", title: "Back + Upper Chest", subtitle: "Heavy back • Upper chest • Glutes • Arms",
+      id: "lower", short: "Lower", title: "Lower Body", subtitle: "Glutes • Legs • Core",
       cardio: "10 min incline walk (8–12% incline)",
       exercises: [
-        { id:"bbrow",      name:"Barbell Row",                    sets:4, reps:"6–8",   anim:"row",        db:false, w:null,
-          cue:"Hinge to ~45° torso angle, back flat, knees softly bent. Pull to the belly button, elbows ~45° — no jerking up." },
-        { id:"incline",    name:"Incline Dumbbell Press",         sets:4, reps:"8–10",  anim:"incline",    db:true,  w:"22.5", wo:"20",
-          cue:"Bench at 30–45°. Steeper turns it into a shoulder press. Lower to upper chest, elbows under the wrists." },
-        { id:"straightarm",name:"Straight-Arm Pulldown",          sets:3, reps:"12–15", anim:"straightarm",db:false, w:null,
-          cue:"Hinge forward ~30° at the hips — do NOT stand upright. Arms nearly straight (~10° elbow), only the shoulder moves; sweep the bar to the thighs." },
-        { id:"rdl",        name:"Romanian Deadlift (glute focus)",sets:3, reps:"8–10",  anim:"rdl",        db:false, w:null,
-          cue:"Push the hips BACK, knees soft ~15°, bar slides along the legs. Turn around when the hamstrings stretch, finish by squeezing the glutes." },
-        { id:"abduction",  name:"Hip Abduction Machine",          sets:3, reps:"15",    anim:"abduction",  db:false, w:null,
-          cue:"Sit tall or lean slightly forward (more glute). Push the knees out under control, pause 1 s, slow return." },
-        { id:"latraise",   name:"Lateral Raise",                  sets:3, reps:"12–15", anim:"lateral",    db:true,  w:"10", wo:"9",
-          cue:"Slight forward lean, elbows softly bent ~10–20° and kept above the wrists. Stop at shoulder height, no swinging." },
-        { id:"ezcurl",     name:"EZ Bar / Dumbbell Curl",         sets:3, reps:"8–10",  anim:"curl",       db:false, w:null,
-          cue:"Elbows stay at the sides, no hip swing. Full stretch at the bottom, squeeze at the top." },
-        { id:"ohtri",      name:"Overhead Triceps Extension",     sets:3, reps:"10–12", anim:"overhead",   db:false, w:null,
-          cue:"Elbows point up and stay narrow — only the forearm moves. Lower behind the head for a deep stretch on the long head." },
-      ]
-    },
-    {
-      id: "day3", short: "Day C", title: "Volume + Pump", subtitle: "Chest • Back • Glutes • Arms • Core",
-      cardio: "10 min incline walk (8–12% incline)",
-      exercises: [
-        { id:"chestpress", name:"Machine Chest Press",            sets:3, reps:"10–12", anim:"chestpress", db:false, w:null,
-          cue:"Handles at mid-chest height. Shoulder blades back against the pad, chest up. Press without locking hard, slow return." },
-        { id:"dips",       name:"Dips (bodyweight)",              sets:3, reps:"max",   anim:"dips",       db:false, w:null,
-          cue:"Lean forward ~15° for chest. Lower until the upper arm is parallel to the floor — no deeper if the shoulders complain." },
-        { id:"csrow",      name:"Chest-Supported Row",            sets:3, reps:"10–12", anim:"row",        db:false, w:null,
-          cue:"Chest stays glued to the pad — no body English. Pull elbows back toward the hips, squeeze the shoulder blades." },
-        { id:"cgpulldown", name:"Close-Grip Lat Pulldown",        sets:3, reps:"10–12", anim:"pulldown",   db:false, w:null,
-          cue:"Neutral close grip, slight lean back. Drive the elbows down to the ribs, feel the lats stretch at the top." },
-        { id:"splitsquat", name:"Bulgarian Split Squat",          sets:3, reps:"10 / leg", anim:"splitsquat", db:true, w:null,
-          cue:"Rear foot on the bench, torso leaned slightly FORWARD — that shifts the load to the glutes. Front heel stays down." },
-        { id:"latraise",   name:"Lateral Raise",                  sets:3, reps:"12–15", anim:"lateral",    db:true,  w:"10", wo:"9",
-          cue:"Slight forward lean, elbows softly bent ~10–20° and kept above the wrists. Stop at shoulder height, no swinging." },
-        { id:"armsuperset",name:"Superset: Curl + Rope Pushdown", sets:3, reps:"12 + 12", anim:"curl",     db:false, w:null,
-          cue:"Curl set, then straight into pushdowns with no rest. Rest after the pair. Strict form — this is the pump finisher." },
-        { id:"crunch",     name:"Cable Crunch",                   sets:3, reps:"15",    anim:"crunch",     db:false, w:null,
-          cue:"Hips stay fixed, round the spine and bring the ribs to the pelvis — it's not a hip hinge. No weighted side bends (keeps the waist narrow)." },
+        { id:"wu_lower", kind:"warmup", name:"Warm-up — core & glute activation", anim:"birddog", sets:6,
+          note:"Controlled reps, no rushing",
+          items:[ {name:"Bird Dog", reps:"1 × 10"},
+                  {name:"Glute Bridge", reps:"1 × 10"},
+                  {name:"Dead Bug", reps:"1 × 10"},
+                  {name:"Toe Touch", reps:"1 × 10"},
+                  {name:"Side Plank Rotation", reps:"1 × 10"},
+                  {name:"Band Side Walk", reps:"2 × 12 steps"} ] },
+        { id:"beltsquat", name:"Belt Squat", sets:3, minSets:2, setsLabel:"2–3", reps:"3 short of failure · last set to failure", anim:"squat", db:false, w:null,
+          cue:"Torso upright, sit between the hips. Thigh to at least parallel, knees track over the toes." },
+        { id:"deadlift", name:"Deadlift", sets:3, minSets:2, setsLabel:"2–3", reps:"3 short of failure · last set to failure", anim:"deadlift", db:false, w:null,
+          cue:"Bar over mid-foot, back flat, brace hard. Push the floor away, lock out with the glutes — don't lean back." },
+        { id:"lunge", name:"Lunge", sets:3, minSets:2, setsLabel:"2–3", reps:"3 short of failure · last set to failure", anim:"lunge", db:true, w:null,
+          cue:"Long step, back knee drops toward the floor. Slight forward lean = more glute. Front heel stays down." },
+        { id:"hipthrust", name:"Hip Thrust", sets:3, minSets:2, setsLabel:"2–3", reps:"3 short of failure · last set to failure", anim:"hipthrust", db:false, w:null,
+          cue:"Upper back on the bench, chin tucked. Drive through the heels, squeeze 1 s at the top." },
+        { id:"calf", name:"Calf Raise", sets:3, minSets:2, setsLabel:"2–3", reps:"15 · last set to failure", anim:"calf", db:false, w:null,
+          cue:"Full stretch at the bottom, pause 1 s at the top. No bouncing." },
+        { id:"abmachine", name:"Abdominal Machine", sets:3, minSets:2, setsLabel:"2–3", reps:"max reps", anim:"crunch", db:false, w:null,
+          cue:"Round the spine, ribs toward the pelvis. Don't pull with the arms." },
+        { id:"declineraise", name:"Decline Crunch + Leg Raise", sets:3, minSets:2, setsLabel:"2–3", reps:"max reps", anim:"legraise", db:false, w:null,
+          cue:"Lower back stays on the bench. Legs up with control, curl the pelvis up at the top." },
       ]
     }
   ]
 };
 
 const NOTES = [
-  "<b>Order:</b> A → B → C with a rest day between sessions (e.g. Mon / Wed / Fri). Every muscle group gets hit at least twice a week.",
-  "<b>Priority:</b> chest, back, arms and glutes. Legs (quads) and side delts are at maintenance volume — don't drop them.",
-  "<b>Effort:</b> finish each working set 1–2 reps short of failure. If the last reps feel easy, the weight is too light.",
-  "<b>Progressive overload:</b> if you hit the top of the rep range on all sets in 2 consecutive workouts, increase the weight by 2.5–5%.",
-  "<b>Rest:</b> ~120 s on compound lifts (bench, rows, hip thrust, RDL), 60–90 s on isolation exercises.",
-  "<b>Waist:</b> no weighted side bends or heavy oblique work — cable crunch is enough.",
-  "<b>Track progress:</b> body weight + waist every 2 weeks in the History tab. Strength going up is the main sign the program works.",
+  "<b>T-3:</b> stop each set 3 reps short of failure. The <b>last set</b> goes to failure.",
+  "<b>Sets:</b> 2–3 — the first 2 are required, the 3rd (dashed box) is optional.",
+  "<b>Supersets:</b> one set of A, straight into one set of B with no rest, then rest. One checkbox = one A+B round.",
+  "<b>Order:</b> Upper and Lower alternate. A third day from the coach will be added later.",
+  "<b>Progressive overload:</b> if the reps 3 short of failure keep going up, add 2.5–5% weight.",
+  "<b>Track progress:</b> body weight + waist every 2 weeks in the History tab.",
 ];
 
 /* ============================ STATE ============================
@@ -464,7 +492,11 @@ function render(){
   renderHeader();
   const m = document.getElementById("main");
   if(state.tab === "history") m.innerHTML = historyHTML();
-  else m.innerHTML = dayHTML(PROGRAM.days.find(d=>d.id===state.tab));
+  else {
+    let day = PROGRAM.days.find(d=>d.id===state.tab);
+    if(!day){ day = PROGRAM.days[0]; state.tab = day.id; renderHeader(); }  // tab from an older program
+    m.innerHTML = dayHTML(day);
+  }
 }
 
 function showPicker(){
@@ -496,10 +528,13 @@ function renderHeader(){
   document.getElementById("tabs").innerHTML = tabs;
 }
 
+function setTarget(e){ return e.minSets || e.sets; }
+function isDone(day, ex){ return getSets(day.id, ex).filter(Boolean).length >= setTarget(ex); }
+
 function dayHTML(day){
-  const totalSets = day.exercises.reduce((a,e)=>a+e.sets,0) + 1; // +1 cardio
+  const totalSets = day.exercises.reduce((a,e)=>a+setTarget(e),0) + 1; // +1 cardio
   let doneSets = 0;
-  day.exercises.forEach(e => { doneSets += getSets(day.id,e).filter(Boolean).length; });
+  day.exercises.forEach(e => { doneSets += Math.min(getSets(day.id,e).filter(Boolean).length, setTarget(e)); });
   if(state.cardio[day.id]) doneSets++;
   const pct = Math.round(doneSets/totalSets*100);
 
@@ -531,41 +566,91 @@ function dayHTML(day){
   return html;
 }
 
-function cardHTML(day, ex){
-  const done = getSets(day.id, ex).every(Boolean);
-  const w = getWeight(ex);
-  const editing = editingEx === ex.id;
+function metaLabel(ex){ return ex.setsLabel ? `${ex.setsLabel} sets · ${ex.reps}` : `${ex.sets} × ${ex.reps}`; }
 
-  const weightPart = editing ? `
+function weightPart(ex){
+  const w = getWeight(ex);
+  if(editingEx === ex.id) return `
     <div class="weight-edit">
       <button onclick="bumpWeight('${ex.id}',-2.5)">−</button>
       <input id="winput" value="${w||''}" placeholder="e.g. 40 or 40-45" inputmode="decimal"
              onkeydown="if(event.key==='Enter')saveWeight('${ex.id}')">
       <button onclick="bumpWeight('${ex.id}',2.5)">+</button>
       <button class="save" onclick="saveWeight('${ex.id}')">OK</button>
-    </div>` : `
+    </div>`;
+  return `
     <div class="weight-row">
       <span class="weight-chip ${w?'':'empty'}" onclick="startEdit('${ex.id}')">
         ${w ? `${weightLabel(w)} ${ex.db?'<span class="db-tag">DUMBBELL</span>':''}` : 'enter weight ✏️'}
       </span>
     </div>`;
+}
 
-  const sets = getSets(day.id, ex).map((on,i) =>
-    `<div class="set-box ${on?'on':''}" onclick="toggleSet('${day.id}','${ex.id}',${i})">${on?'✓':'S'+(i+1)}</div>`).join("");
+function setBoxes(day, ex){
+  return getSets(day.id, ex).map((on,i) => {
+    const opt = ex.minSets && i >= ex.minSets;
+    return `<div class="set-box ${on?'on':''} ${opt?'opt':''}" onclick="toggleSet('${day.id}','${ex.id}',${i})">${on?'✓':(opt?'+S':'S')+(i+1)}</div>`;
+  }).join("");
+}
 
+function cardHTML(day, ex){
+  if(ex.kind === "warmup")   return warmupHTML(day, ex);
+  if(ex.kind === "superset") return supersetHTML(day, ex);
   return `
-    <div class="card ${done?'done':''}">
+    <div class="card ${isDone(day,ex)?'done':''}">
       <div class="card-top">
         <div class="anim">${(ANIMS[ex.anim]||ANIMS.press)()}</div>
         <div class="ex-info">
           <div class="ex-name">${ex.name}</div>
-          <div class="ex-meta">${ex.sets} × ${ex.reps}</div>
+          <div class="ex-meta">${metaLabel(ex)}</div>
           ${ex.cue?`<div class="ex-cue">${ex.cue}</div>`:""}
           <div class="done-badge">✓ Completed</div>
-          ${weightPart}
+          ${weightPart(ex)}
         </div>
       </div>
-      <div class="sets">${sets}</div>
+      <div class="sets">${setBoxes(day, ex)}</div>
+    </div>`;
+}
+
+function supersetHTML(day, ex){
+  const parts = ex.parts.map((p,k) => `
+    <div class="ss-part">
+      <div class="anim">${(ANIMS[p.anim]||ANIMS.press)()}</div>
+      <div class="ex-info">
+        <div class="ex-name"><span class="ss-letter">${k?'B':'A'}</span>${p.name}</div>
+        ${p.cue?`<div class="ex-cue">${p.cue}</div>`:""}
+        ${weightPart(p)}
+      </div>
+    </div>`).join(`<div class="ss-link">↓ straight into ↓</div>`);
+  return `
+    <div class="card ${isDone(day,ex)?'done':''}">
+      <div class="ss-head">
+        <span class="ss-badge">SUPERSET</span>
+        <span class="ex-meta">${metaLabel(ex)}</span>
+        <span class="done-badge">✓ Completed</span>
+      </div>
+      ${parts}
+      <div class="sets">${setBoxes(day, ex)}</div>
+    </div>`;
+}
+
+function warmupHTML(day, ex){
+  const s = getSets(day.id, ex);
+  return `
+    <div class="card ${s.every(Boolean)?'done':''}">
+      <div class="card-top">
+        <div class="anim">${(ANIMS[ex.anim]||ANIMS.press)()}</div>
+        <div class="ex-info">
+          <div class="ex-name">${ex.name}</div>
+          <div class="ex-meta">${ex.note||""}</div>
+          <div class="done-badge">✓ Completed</div>
+        </div>
+      </div>
+      <div class="wu-list">${ex.items.map((it,i)=>`
+        <div class="wu-item ${s[i]?'on':''}" onclick="toggleSet('${day.id}','${ex.id}',${i})">
+          <span class="chk">✓</span><span class="n">${it.name}</span><span class="r">${it.reps}</span>
+        </div>`).join("")}
+      </div>
     </div>`;
 }
 
@@ -595,8 +680,9 @@ function toggleSet(dayId, exId, i){
   const arr = getSets(dayId, ex);
   arr[i] = !arr[i];
   save(); render();
-  if(arr[i]) startRest();
-  if(arr.every(Boolean)) toast(ex.name + " done! 💪");
+  if(arr[i] && ex.kind !== "warmup") startRest();
+  if(arr[i] && arr.filter(Boolean).length === setTarget(ex))
+    toast((ex.name || ex.parts.map(p=>p.name).join(" + ")) + " done! 💪");
 }
 function toggleCardio(dayId){
   state.cardio[dayId] = !state.cardio[dayId];
@@ -605,9 +691,13 @@ function toggleCardio(dayId){
 
 function finishWorkout(dayId){
   const day = PROGRAM.days.find(d=>d.id===dayId);
-  const entries = day.exercises.map(ex=>{
-    const s = getSets(dayId, ex);
-    return { name: ex.name, weight: getWeight(ex), done: s.filter(Boolean).length, total: ex.sets };
+  const entries = [];
+  day.exercises.forEach(ex=>{
+    const done = getSets(dayId, ex).filter(Boolean).length;
+    if(ex.kind === "superset")
+      ex.parts.forEach(p => entries.push({ name: p.name, weight: getWeight(p), done, total: ex.sets }));
+    else
+      entries.push({ name: ex.name, weight: ex.kind === "warmup" ? null : getWeight(ex), done, total: ex.sets });
   });
   const anyDone = entries.some(e=>e.done>0) || state.cardio[dayId];
   if(!anyDone){ toast("No sets completed yet"); return; }
@@ -1482,6 +1572,98 @@ chestpress: () => `<svg viewBox="0 0 120 100">
   <line class="hl" x1="48" y1="40" x2="48" y2="56">${tw("x1","48","68")}${tw("x2","48","68")}</line>
   <circle class="joint" cx="38" cy="44" r="3"/>
   <text class="deg" x="66" y="30">chest up</text>
+</svg>`,
+
+/* ---- v3 animations (Upper / Lower coach program) ---- */
+/* Front view: straight arms pull the band apart to a T. */
+pullapart: () => `<svg viewBox="0 0 120 100">
+  <line x1="18" y1="94" x2="102" y2="94"/>
+  <circle class="head" cx="60" cy="24" r="6"/>
+  <line x1="60" y1="30" x2="60" y2="64"/>
+  <polyline points="60,64 53,94"/><polyline points="60,64 67,94"/>
+  <line x1="54" y1="38" x2="66" y2="38"/>
+  <line class="hl" x1="54" y1="38" x2="57" y2="40">${tw("x2","57","30")}${tw("y2","40","38")}</line>
+  <line class="hl" x1="66" y1="38" x2="63" y2="40">${tw("x2","63","90")}${tw("y2","40","38")}</line>
+  <line class="cable" x1="57" y1="40" x2="63" y2="40">${tw("x1","57","30")}${tw("x2","63","90")}${tw("y1","40","38")}${tw("y2","40","38")}</line>
+  <text class="deg" x="30" y="58">arms straight</text>
+</svg>`,
+
+/* Front view: wide grip, elbows lead, bar to lower chest. */
+uprightrow: () => `<svg viewBox="0 0 120 100">
+  <line x1="18" y1="94" x2="102" y2="94"/>
+  <circle class="head" cx="60" cy="22" r="6"/>
+  <line x1="60" y1="28" x2="60" y2="62"/>
+  <polyline points="60,62 53,94"/><polyline points="60,62 67,94"/>
+  <polyline class="hl" points="54,36 50,52 46,66">${tw("points","54,36 50,52 46,66","54,36 40,30 46,46")}</polyline>
+  <polyline class="hl" points="66,36 70,52 74,66">${tw("points","66,36 70,52 74,66","66,36 80,30 74,46")}</polyline>
+  <line class="hl" x1="40" y1="66" x2="80" y2="66">${tw("y1","66","46")}${tw("y2","66","46")}</line>
+  <line class="guide" x1="24" y1="46" x2="96" y2="46"/>
+  <text class="deg" x="4" y="43">stop</text>
+</svg>`,
+
+/* Side view: hinge with bent knees, bar over mid-foot → stand tall with the glutes. */
+deadlift: () => `<svg viewBox="0 0 120 100">
+  <line x1="16" y1="94" x2="104" y2="94"/>
+  <polyline points="60,94 68,80 46,66 70,50">${tw("points","60,94 68,80 46,66 70,50","60,94 61,78 58,62 60,34")}</polyline>
+  <circle class="head" cx="77" cy="45" r="5.5">${tw("cx","77","61")}${tw("cy","45","27")}</circle>
+  <line x1="70" y1="50" x2="68" y2="78">${tw("x1","70","60")}${tw("y1","50","34")}${tw("x2","68","61")}${tw("y2","78","62")}</line>
+  <circle class="joint-hl" cx="46" cy="66" r="3.4">${tw("cx","46","58")}${tw("cy","66","62")}</circle>
+  <circle class="hlf" cx="66" cy="82" r="6">${tw("cx","66","61")}${tw("cy","82","64")}</circle>
+  <text class="deg" x="80" y="70">back flat</text>
+</svg>`,
+
+/* Side view: step into the lunge, back knee drops toward the floor. */
+lunge: () => `<svg viewBox="0 0 120 100">
+  <line x1="12" y1="94" x2="108" y2="94"/>
+  <polyline class="hl" points="60,54 62,74 62,94">${tw("points","60,54 62,74 62,94","58,66 76,72 78,94")}</polyline>
+  <polyline points="60,54 58,74 58,94">${tw("points","60,54 58,74 58,94","58,66 48,86 36,94")}</polyline>
+  <g>${tt("0 0","-2 12")}
+    <line x1="60" y1="54" x2="60" y2="26"/>
+    <circle class="head" cx="60" cy="20" r="5.5"/>
+    <line x1="60" y1="32" x2="62" y2="52"/>
+    <circle class="hlf" cx="62" cy="54" r="3.5"/>
+    <circle class="joint-hl" cx="60" cy="54" r="3.2"/>
+  </g>
+  <text class="deg" x="76" y="46">heel down</text>
+</svg>`,
+
+/* Side view on a step: heels drop below, then rise up on the toes. */
+calf: () => `<svg viewBox="0 0 120 100">
+  <line x1="8" y1="94" x2="112" y2="94"/>
+  <line class="gear" x1="54" y1="82" x2="78" y2="82"/><line class="gear" x1="54" y1="82" x2="54" y2="94"/><line class="gear" x1="78" y1="82" x2="78" y2="94"/>
+  <g>${tt("0 6","0 -4")}
+    <circle class="head" cx="62" cy="16" r="5.5"/>
+    <line x1="62" y1="22" x2="62" y2="52"/>
+    <line x1="62" y1="52" x2="62" y2="78"/>
+    <line x1="62" y1="28" x2="64" y2="50"/>
+  </g>
+  <polyline class="hl" points="56,86 62,84 72,82">${tw("points","56,86 62,84 72,82","60,76 62,74 72,82")}</polyline>
+  <circle class="joint-hl" cx="62" cy="84" r="3">${tw("cy","84","74")}</circle>
+  <text class="deg" x="72" y="50">pause top</text>
+</svg>`,
+
+/* Decline bench: legs raise up while the torso curls slightly. */
+legraise: () => `<svg viewBox="0 0 120 100">
+  <line x1="8" y1="94" x2="112" y2="94"/>
+  <line class="gear" x1="16" y1="58" x2="96" y2="76"/>
+  <line class="gear" x1="24" y1="60" x2="24" y2="94"/><line class="gear" x1="88" y1="74" x2="88" y2="94"/>
+  <polyline points="66,68 46,63 28,54">${tw("points","66,68 46,63 28,54","66,68 48,60 36,46")}</polyline>
+  <circle class="head" cx="23" cy="50" r="5.5">${tw("cx","23","32")}${tw("cy","50","40")}</circle>
+  <polyline class="hl" points="66,68 86,74 104,80">${tw("points","66,68 86,74 104,80","66,68 72,48 76,28")}</polyline>
+  <circle class="joint" cx="66" cy="68" r="3.2"/>
+  <text class="deg" x="70" y="30">back on bench</text>
+</svg>`,
+
+/* Bird dog on all fours: opposite arm and leg extend. */
+birddog: () => `<svg viewBox="0 0 120 100">
+  <line x1="8" y1="94" x2="112" y2="94"/>
+  <line x1="40" y1="64" x2="76" y2="64"/>
+  <circle class="head" cx="32" cy="58" r="5.5"/>
+  <line x1="40" y1="64" x2="40" y2="94"/>
+  <polyline points="76,64 76,80 92,94"/>
+  <line class="hl" x1="40" y1="64" x2="42" y2="92">${tw("x2","42","14")}${tw("y2","92","58")}</line>
+  <polyline class="hl" points="76,64 78,80 92,92">${tw("points","76,64 78,80 92,92","76,64 92,62 108,60")}</polyline>
+  <text class="deg" x="40" y="44">hips level</text>
 </svg>`,
 
 cardio: () => `<svg viewBox="0 0 120 100">
